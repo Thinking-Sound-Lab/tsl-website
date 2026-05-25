@@ -1,24 +1,27 @@
 import Link from "next/link";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { WAITLIST_URL } from "@/constants/site";
 
 export function Footer() {
 	return (
 		<footer className="bg-secondary border-t border-border/40 mt-20 lg:mt-32">
-			<div className="container mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+			<div className="site-container py-8 pl-4 md:pl-6 lg:py-10">
 				<div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 lg:gap-12 mb-16">
-					{/* Product Column */}
+					{/* Beta Column */}
 					<div className="col-span-1">
 						<h3 className="text-sm font-normal text-muted-foreground mb-4">
-							Product
+							Beta
 						</h3>
 						<ul className="space-y-1">
 							<li>
-								<Link
-									href="/pricing"
+								<a
+									href={WAITLIST_URL}
 									className="text-sm font-normal text-foreground/80 hover:text-foreground dark:text-foreground dark:hover:text-muted-foreground transition-colors py-2"
+									target="_blank"
+									rel="noopener noreferrer"
 								>
-									Pricing
-								</Link>
+									Request Access
+								</a>
 							</li>
 							<li>
 								<Link
@@ -37,17 +40,6 @@ export function Footer() {
 							Resources
 						</h3>
 						<ul className="space-y-1">
-
-							<li>
-								<Link
-									href="https://docs.thinkingsoundlab.com"
-									className="text-sm font-normal text-foreground/80 hover:text-foreground dark:text-foreground dark:hover:text-muted-foreground transition-colors py-2"
-									target="_blank"
-									rel="noopener noreferrer"
-								>
-									Docs
-								</Link>
-							</li>
 							<li>
 								<a
 									href="mailto:support@thinkingsoundlab.com"

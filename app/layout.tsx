@@ -17,9 +17,9 @@ export const metadata: Metadata = {
 	metadataBase: new URL('https://invook.ai'),
 	title: {
 		template: "%s . Invook",
-		default: "Invook",
+		default: "Invook - Search your image & video library by natural language",
 	},
-	description: "An infinite canvas for your creative mind",
+	description: "Invook indexes and organizes your images and videos so you can search every frame with natural language. Private beta - request access.",
 	verification: {
 		google: "vJ-6dPaGIkwacm6PDDYNLnbZAJVqClg6jDOa57rA424",
 	},
@@ -38,8 +38,8 @@ export default function RootLayout({
 				<PostHogProvider>
 					<ThemeProvider
 						attribute="class"
-						defaultTheme="system"
-						enableSystem
+						defaultTheme="light"
+						enableSystem={false}
 						disableTransitionOnChange
 					>
 						<AuthInitializer />

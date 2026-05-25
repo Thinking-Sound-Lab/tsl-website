@@ -1,8 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Navigation } from "./navigation";
 import { Footer } from "./footer";
+import { Navigation } from "./navigation";
 
 export function ConditionalLayout({ 
   children 
@@ -10,15 +10,14 @@ export function ConditionalLayout({
   children: React.ReactNode; 
 }) {
   const pathname = usePathname();
-  const isAuthPage = pathname?.startsWith("/auth") || pathname === "/sign-in" || pathname === "/sign-up";
-  const isExplorePage = pathname?.startsWith("/explore");
-  const isSharePage = pathname?.startsWith("/share");
+  const isAuthPage = pathname?.startsWith("/auth");
 
   return (
     <>
-      {!isAuthPage && !isExplorePage && !isSharePage && <Navigation />}
+      {!isAuthPage && <div className="site-rails" aria-hidden />}
+      {!isAuthPage && <Navigation />}
       {children}
-      {!isAuthPage && !isSharePage && <Footer />}
+      {!isAuthPage && <Footer />}
     </>
   );
 }

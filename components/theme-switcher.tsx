@@ -16,10 +16,10 @@ export function ThemeSwitcher() {
   }
 
   return (
-    <div className="flex items-center gap-1 p-1 bg-muted/50 rounded-full border border-border/50">
+    <div className="flex items-center gap-1 p-1 bg-muted/50 border border-border/50">
       <button
         onClick={() => setTheme("system")}
-        className={`p-1.5 rounded-full transition-colors ${
+        className={`p-1.5 transition-colors ${
           theme === "system" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"
         }`}
         title="System"
@@ -28,7 +28,7 @@ export function ThemeSwitcher() {
       </button>
       <button
         onClick={() => setTheme("light")}
-        className={`p-1.5 rounded-full transition-colors ${
+        className={`p-1.5 transition-colors ${
           theme === "light" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"
         }`}
         title="Light"
@@ -37,7 +37,7 @@ export function ThemeSwitcher() {
       </button>
       <button
         onClick={() => setTheme("dark")}
-        className={`p-1.5 rounded-full transition-colors ${
+        className={`p-1.5 transition-colors ${
           theme === "dark" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"
         }`}
         title="Dark"
