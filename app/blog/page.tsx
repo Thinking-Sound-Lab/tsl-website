@@ -11,7 +11,7 @@ export default function BlogPage() {
 		<EmptyMarketingPage
 			eyebrow="Blog"
 			title="Stories are coming soon."
-			description="We will publish product thinking and practical workflow ideas here when Invook is ready."
+			description="We will publish product thinking and practical AI workflow ideas here when Invook is ready."
 		/>
 	);
 }

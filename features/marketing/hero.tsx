@@ -285,7 +285,7 @@ export function Hero() {
 								Invook Beta
 							</p>
 							<h1 className="text-balance [font-family:var(--font-heading)] text-[38px] font-semibold leading-[1.05] tracking-tight text-[#17181c] sm:text-[52px]">
-								Your company&apos;s AI command center
+								Your AI command center
 							</h1>
 							<p className="mx-auto mt-5 max-w-xl text-balance text-base leading-7 text-[#68707b]">
 								One place for your team&apos;s agents, connections, apps, and knowledge. Scale productivity without adding headcount.

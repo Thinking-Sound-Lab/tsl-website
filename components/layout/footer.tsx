@@ -46,7 +46,7 @@ export function Footer() {
 						className="h-6 w-auto"
 					/>
 					<p className="mt-3 text-sm leading-6 text-white/56">
-						Your company&apos;s AI command center for agents, apps, knowledge, and recurring work.
+						Your AI command center for agents, apps, knowledge, and recurring work.
 					</p>
 				</div>
 
