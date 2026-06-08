@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EmptyMarketingPage } from "@/components/empty-marketing-page";
+import { EmptyMarketingPage } from "@/features/placeholder/empty-marketing-page";
 
 export const metadata: Metadata = {
 	title: "Blog",
@@ -11,7 +11,7 @@ export default function BlogPage() {
 		<EmptyMarketingPage
 			eyebrow="Blog"
 			title="Stories are coming soon."
-			description="We will publish product thinking and practical AI employee ideas here when Invook is ready."
+			description="We will publish product thinking and practical workflow ideas here when Invook is ready."
 		/>
 	);
 }

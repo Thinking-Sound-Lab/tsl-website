@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EmptyMarketingPage } from "@/components/empty-marketing-page";
+import { EmptyMarketingPage } from "@/features/placeholder/empty-marketing-page";
 
 export const metadata: Metadata = {
 	title: "Changelog",
