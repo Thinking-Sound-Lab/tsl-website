@@ -1,74 +1,109 @@
 "use client";
 
+import {
+	Bot,
+	CheckCircle2,
+	ClipboardList,
+	LockKeyhole,
+	Route,
+	ShieldCheck,
+	SlidersHorizontal,
+	Sparkles,
+} from "lucide-react";
 
-interface PersonaCardProps {
-  title: string;
-  description: string;
-}
+const steps = [
+	{
+		kicker: "01",
+		title: "Describe the job",
+		description: "Write the responsibility in plain English: what to watch, which tools to use, when to ask, and what done means.",
+		icon: ClipboardList,
+	},
+	{
+		kicker: "02",
+		title: "Connect the workplace",
+		description: "Attach apps, browser access, files, triggers, and contact methods with scoped permissions.",
+		icon: Route,
+	},
+	{
+		kicker: "03",
+		title: "Review the handoff",
+		description: "Every run leaves a clear trail: inputs, actions, outputs, approvals, and the final recommendation.",
+		icon: CheckCircle2,
+	},
+];
 
-function PersonaCard({ title, description }: PersonaCardProps) {
-  return (
-    <div className="bg-secondary rounded-sm p-4 border border-border/50 flex flex-col gap-4">
-      <div>
-        <h3 className="text-[15px] lg:text-[16px] text-foreground mb-1 font-medium">{title}</h3>
-        <p className="text-[15px] lg:text-[16px] text-muted-foreground tracking-tight text-balance leading-relaxed">
-          {description}
-        </p>
-      </div>
-
-    </div>
-  );
-}
+const controls = [
+	"Human approval for sensitive actions",
+	"Role-based tool access",
+	"Run history and reasoning trail",
+	"Editable prompts and process rules",
+];
 
 export function WhoIsInvookFor() {
-  const personas = [
-    {
-      title: "Teams",
-      description: "Collaborate on shared knowledge bases and research. Keep everyone aligned with a single source of truth.",
-    },
-    {
-      title: "Writers",
-      description: "Organize characters, plotlines, and research in one place. Contextual search brings back details instantly.",
-    },
-    {
-      title: "Filmmakers",
-      description: "Storyboards, scripts, and production notes side-by-side. Visual search makes finding location shots effortless.",
-    },
-    {
-      title: "Designers",
-      description: "Moodboards and assets living together. Canvas allows for infinite visual exploration and connection.",
-    },
-    {
-      title: "Creators",
-      description: "Manage content calendars, scripts, and assets. Streamline your production workflow from idea to upload.",
-    },
-    {
-      title: "Students",
-      description: "Lectures, notes, and papers interconnected. Deep search helps you find that one specific citation.",
-    },
-  ];
+	return (
+		<section id="how-it-works" className="bg-[#0b0d0a] py-16 text-white md:py-24">
+			<div className="container mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+				<div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+					<div>
+						<p className="mb-3 text-sm font-semibold uppercase text-[#9BE67D]">How it works</p>
+						<h2 className="max-w-xl text-balance text-4xl font-semibold leading-tight md:text-5xl">
+							Autonomy that still feels accountable.
+						</h2>
+						<p className="mt-5 max-w-xl text-base leading-7 text-white/60">
+							Invook is designed for delegated work, not mystery automation. You define the employee, grant only the tools it needs, and keep visibility into every action it takes.
+						</p>
 
-  return (
-    <section className="bg-background overflow-hidden">
-        <div className="flex flex-col items-start max-w-2xl mb-10">
-          <h2 className="text-3xl md:text-4xl text-foreground mb-4 tracking-tight">
-            Powerful, yet intuitive
-          </h2>
-          <p className="text-lg text-muted-foreground tracking-tight text-balance">
-            Standardize your creative process with tools designed for focus and speed. From individual creators to enterprise teams, Invook adapts to how you work.
-          </p>
-        </div>
-        
-        {/* Grid Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {personas.map((persona, index) => (
-            <PersonaCard
-              key={index}
-              title={persona.title}
-              description={persona.description}
-            />
-          ))}
-        </div>
-    </section>
-  );
+						<div className="mt-8 rounded-[8px] border border-white/12 bg-white/[0.045] p-5">
+							<div className="flex items-center gap-2 text-sm font-semibold">
+								<ShieldCheck className="size-4 text-[#9BE67D]" />
+								Control surface
+							</div>
+							<div className="mt-5 grid gap-3">
+								{controls.map((control) => (
+									<div key={control} className="flex items-center gap-3 text-sm text-white/66">
+										<LockKeyhole className="size-4 text-[#9BE67D]" />
+										<span>{control}</span>
+									</div>
+								))}
+							</div>
+						</div>
+					</div>
+
+					<div className="grid gap-3">
+						{steps.map((step) => (
+							<article key={step.title} className="rounded-[8px] border border-white/12 bg-[#151713] p-5">
+								<div className="flex flex-col gap-5 sm:flex-row">
+									<div className="flex items-center gap-3 sm:w-48 sm:flex-col sm:items-start">
+										<span className="text-sm font-semibold text-[#9BE67D]">{step.kicker}</span>
+										<div className="flex size-11 items-center justify-center rounded-[8px] bg-[#9BE67D]/12 text-[#9BE67D]">
+											<step.icon className="size-5" />
+										</div>
+									</div>
+									<div>
+										<h3 className="text-2xl font-semibold">{step.title}</h3>
+										<p className="mt-3 max-w-2xl text-sm leading-7 text-white/58">{step.description}</p>
+									</div>
+								</div>
+							</article>
+						))}
+					</div>
+				</div>
+
+				<div className="mt-12 grid gap-3 lg:grid-cols-4">
+					{[
+						{ value: "24/7", label: "employees that can watch triggers continuously", icon: Bot },
+						{ value: "1000+", label: "apps and APIs through connected workflows", icon: Sparkles },
+						{ value: "3 min", label: "to draft a first working responsibility", icon: SlidersHorizontal },
+						{ value: "1 trail", label: "for every decision, action, and handoff", icon: ShieldCheck },
+					].map((stat) => (
+						<div key={stat.label} className="rounded-[8px] border border-white/12 bg-white/[0.04] p-5">
+							<stat.icon className="mb-5 size-5 text-[#9BE67D]" />
+							<p className="text-3xl font-semibold">{stat.value}</p>
+							<p className="mt-2 text-sm leading-6 text-white/56">{stat.label}</p>
+						</div>
+					))}
+				</div>
+			</div>
+		</section>
+	);
 }

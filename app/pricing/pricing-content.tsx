@@ -1,241 +1,264 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/store/useAuthStore";
+import { useEffect, useRef } from "react";
+import { AlertTriangle, Check, ChevronDown } from "lucide-react";
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 import { useAnalytics } from "@/hooks/use-analytics";
-import { CTASection } from "@/components/cta-section";
-import { SeedanceBanner } from "@/components/seedance-banner";
-import { ChevronDown } from "lucide-react";
-import { PricingCard } from "./pricing-card";
-import { ModelCapacityTables } from "@/components/model-capacity-tables";
-import pricingData from "../../constants/pricing.json";
 
-interface PlanPrice {
-  monthly: string;
-  yearly: string;
-}
+type PricingFeature = {
+	label: string;
+	tone?: "default" | "warning";
+};
 
-interface PlanButton {
-  text: string;
-  variant: "primary" | "secondary";
-}
+type PricingPlan = {
+	id: string;
+	name: string;
+	description: string;
+	price: string;
+	features: PricingFeature[];
+	button: string;
+	featured?: boolean;
+};
 
-interface IndividualPlan {
-  id: string;
-  title: string;
-  price: PlanPrice;
-  yearlyPrice?: string;
-  originalPrice?: string;
-  priceSubtext?: string;
-  recommended?: boolean;
-  includes: string;
-  features: string[];
-  button: PlanButton;
-}
+type PricingFaq = {
+	question: string;
+	answer: string[];
+};
 
-interface TopUpTier {
-  id: string;
-  title: string;
-  price: string;
-  credits: string;
-  creditsSubtext?: string;
-  includes?: string;
-  features: string[];
-  button: PlanButton;
-}
+const pricingPlans: PricingPlan[] = [
+	{
+		id: "free",
+		name: "Free",
+		description: "Try Invook",
+		price: "$0",
+		features: [
+			{ label: "500 credits per month" },
+			{ label: "Limited usage" },
+			{ label: "10 executions per trigger", tone: "warning" },
+			{ label: "Limited file upload size", tone: "warning" },
+		],
+		button: "Start free",
+	},
+	{
+		id: "starter",
+		name: "Starter",
+		description: "For casual users",
+		price: "$20",
+		features: [
+			{ label: "4,000 credits per month" },
+			{ label: "Agent web browser" },
+			{ label: "Full size file uploads" },
+			{ label: "Email support" },
+		],
+		button: "Start Starter",
+	},
+	{
+		id: "pro",
+		name: "Pro",
+		description: "For power users",
+		price: "$100",
+		features: [
+			{ label: "40,000 credits per month" },
+			{ label: "Agent web browser" },
+			{ label: "Full size file uploads" },
+			{ label: "Email support" },
+		],
+		button: "Start Pro",
+		featured: true,
+	},
+];
+
+const pricingFaqs: PricingFaq[] = [
+	{
+		question: "How do credits work?",
+		answer: [
+			"Each Invook request uses credits. The amount depends on task complexity, context size, connected tools, trigger frequency, and the intelligence level selected for the work.",
+			"Monthly credits renew every billing cycle and do not roll over. To use credits efficiently, keep agents focused, remove unnecessary tools, and choose the right intelligence level for the task.",
+		],
+	},
+	{
+		question: "What are the different intelligence levels?",
+		answer: [
+			"Intelligence levels control how capable an agent is for harder work. Higher levels can handle more complex reasoning, but they also use more credits.",
+		],
+	},
+	{
+		question: "How many services can I connect? How many agents can I create?",
+		answer: [
+			"Paid plans are designed for multiple agents and app connections. You can connect your tools, APIs, inboxes, documents, and browser workflows as your use cases grow.",
+		],
+	},
+	{
+		question: "Can my agents use a browser or run code?",
+		answer: [
+			"Yes. Paid plans include an agent web browser for navigating websites, gathering context, logging into tools you authorize, and completing browser-based workflows.",
+			"Agents can also use a sandboxed execution environment for file handling, scripts, and developer-style tasks when the workflow requires it.",
+		],
+	},
+	{
+		question: "Can I buy more credits?",
+		answer: [
+			"If you need more credits than your current plan includes, you can upgrade to a higher plan or contact us for a custom usage package.",
+		],
+	},
+	{
+		question: "Can I cancel or change my plan at any time?",
+		answer: [
+			"Yes. You can change or cancel your plan from your account. Upgrades are available immediately, while downgrades or cancellations apply based on the current billing period.",
+		],
+	},
+	{
+		question: "Can I try Invook for free?",
+		answer: [
+			"Yes. The Free plan gives you 500 monthly credits so you can explore Invook before choosing a paid plan.",
+		],
+	},
+	{
+		question: "Do you offer refunds?",
+		answer: [
+			"If something is not working for you, contact us. Refunds are reviewed case by case based on billing status, usage, and the timing of the request.",
+		],
+	},
+];
 
 export default function PricingContent() {
-  const router = useRouter();
-  const { isAuthenticated } = useAuthStore();
-  const [isYearly, setIsYearly] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-  
-  const { capture } = useAnalytics();
-  const tracked = useRef(false);
+	const { capture } = useAnalytics();
+	const tracked = useRef(false);
+	const faqJsonLd = {
+		"@context": "https://schema.org",
+		"@type": "FAQPage",
+		mainEntity: pricingFaqs.map((faq) => ({
+			"@type": "Question",
+			name: faq.question,
+			acceptedAnswer: {
+				"@type": "Answer",
+				text: faq.answer.join(" "),
+			},
+		})),
+	};
 
-  useEffect(() => {
-    if (!tracked.current) {
-      capture("pricing_page_viewed");
-      tracked.current = true;
-    }
-  }, [capture]);
+	useEffect(() => {
+		if (!tracked.current) {
+			capture("pricing_page_viewed");
+			tracked.current = true;
+		}
+	}, [capture]);
 
-  const handleAction = async (planId: string) => {
-    capture("pricing_button_clicked", { 
-      plan_id: planId, 
-      billing_cycle: isYearly ? "yearly" : "monthly" 
-    });
+	const handleAction = (planId: string) => {
+		capture("pricing_button_clicked", {
+			plan_id: planId,
+		});
 
-    if (!isAuthenticated) {
-      router.push(`/sign-up?redirect=${encodeURIComponent("/download")}`);
-      return;
-    }
+		const url = new URL(APP_SIGN_UP_URL);
+		url.searchParams.set("plan", planId);
+		window.location.assign(url.toString());
+	};
 
-    router.push("/download");
-  };
+	return (
+		<main className="min-h-screen bg-[var(--marketing-background)] px-4 pb-24 pt-32 text-[#17181c] sm:px-6 lg:px-8">
+			<section className="mx-auto max-w-[1400px]">
+				<div className="mx-auto mb-14 max-w-2xl text-center">
+					<p className="mb-5 text-sm font-medium text-[#5b6f53]">Invook Beta</p>
+					<h1 className="text-balance text-[38px] font-semibold leading-[1.05] tracking-tight sm:text-[52px]">
+						Simple plans that scale with your work.
+					</h1>
+					<p className="mx-auto mt-5 max-w-xl text-base leading-7 text-[#68707b]">
+						Start free. Upgrade when you need to get more done. Cancel anytime.
+					</p>
+				</div>
 
-  const faqs = [
-    {
-      question: "What is the right plan for me?", answer: (
-        <div className="space-y-3">
-          <div><span className="font-medium tracking-tight">Free</span>: For individuals getting started with node-based AI. It includes a basic pool of daily credits.</div>
-          <div><span className="font-medium tracking-tight">Pro</span>: Designed for power users and professionals. You get a larger monthly credit allowance.</div>
-          <div><span className="font-medium tracking-tight">Team</span>: Best for studios and agencies. This plan unlocks our Real-time collaborative Canvas, shared asset libraries, and centralized billing for multiple seats.</div>
-        </div>
-      )
-    },
-    { question: "What are my payment options?", answer: "We accept all major credit cards including Visa, Mastercard, and American Express, as well as digital wallets like Google Pay and Apple Pay." },
-    { question: "How do Credits work on Invook?", answer: "Invook uses a credit system to manage asset generation. Every generation, upscale, or node execution consumes a specific number of credits based on the complexity of the task and the model used. Plan credits are granted monthly and do not roll over on the Free plan. Available on Pro and Team plans. If you run out, you can purchase Top-up Credits. These credits can be purchased on paid plans (Starter, Pro, Team) as needed. Unused credits roll over for up to 5 months, after which they expire." },
-    { question: "How does Invook use my data?", answer: "We use the enterprise-grade API tier of our model providers. This ensures that neither Invook nor our model providers use your prompts, workflows, or generated assets to train any base models." },
-    { question: "Why use Invook instead of a local setup?", answer: "Invook removes the hardware and technical barriers of local setups. You get instant access to top-tier cloud GPUs without needing to manage Python environments or manual node updates. Most importantly, Invook is collaborative; unlike a local instance, our platform allows multiple team members to work on the same infinite canvas simultaneously, seeing cursors and edits in real-time." },
-    { question: "Where can I ask more questions?", answer: (
-      <>Our support team is available 24/7. You can reach out via the Contact page or send an email directly to <a href="mailto:support@thinkingsoundlab.com" className="text-[#f54e00] hover:underline">support@thinkingsoundlab.com</a>.</>
-    ) }
-  ];
+				<div className="mx-auto grid max-w-[1040px] gap-4 md:grid-cols-3">
+					{pricingPlans.map((plan) => {
+						return (
+							<article
+								key={plan.id}
+								className={`relative flex min-h-[420px] flex-col rounded-[8px] border p-6 ${
+									plan.featured
+										? "border-[#9fbf91] bg-[#eef8ea]"
+										: "border-[#dfe3e8] bg-white"
+								}`}
+							>
+								{plan.featured && (
+									<p className="absolute right-5 top-5 rounded-full bg-[#d7f8be] px-3 py-1 text-xs font-semibold text-[#173112]">
+										Recommended
+									</p>
+								)}
 
-  return (
-    <main className="min-h-screen bg-background text-foreground selection:bg-primary/20 font-sans">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-[1400px] pt-32 pb-24">
-        {/* Header Section */}
-        <div className="text-center mb-16 flex flex-col items-center">
-          <SeedanceBanner />
-          <h1 className="text-4xl md:text-5xl font-medium tracking-tight mb-8 mt-4">
-            Pricing
-          </h1>
+								<div className="mb-8">
+									<h2 className="text-xl font-semibold tracking-tight">{plan.name}</h2>
+									<p className="mt-3 min-h-[48px] text-sm leading-6 text-[#68707b]">{plan.description}</p>
+								</div>
 
-          {/* Billing Cycle Toggle */}
-          <div className="inline-flex items-center rounded-full p-1 bg-secondary border border-border">
-            <button
-              onClick={() => setIsYearly(false)}
-              className={`px-6 py-2 text-sm rounded-full transition-all duration-200 cursor-pointer ${!isYearly
-                ? "bg-foreground text-background shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-                }`}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setIsYearly(true)}
-              className={`px-6 py-2 text-sm rounded-full transition-all duration-200 cursor-pointer ${isYearly
-                ? "bg-foreground text-background shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-                }`}
-            >
-              Yearly
-            </button>
-          </div>
-        </div>
+								<div className="mb-8">
+									<div className="flex items-end gap-2">
+										<span className="text-[42px] font-semibold leading-none tracking-tight">{plan.price}</span>
+										<span className="pb-1 text-sm text-[#69717d]">/mo</span>
+									</div>
+								</div>
 
-        <div className="mb-24">
-          <h3 className="text-[15px] md:text-[16px] text-muted-foreground mb-6 pl-1 font-normal tracking-tight">Individual Plans</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {(pricingData.plans.individual as IndividualPlan[]).map((plan) => (
-              <PricingCard
-                key={plan.id}
-                title={plan.title}
-                price={isYearly ? plan.price.yearly : plan.price.monthly}
-                originalPrice={plan.originalPrice}
-                yearlyPrice={plan.yearlyPrice}
-                isYearly={isYearly}
-                priceSubtext={plan.priceSubtext}
-                recommended={plan.recommended}
-                includesText={plan.includes}
-                features={plan.features}
-                buttonText={plan.button.text}
-                buttonVariant={plan.button.variant}
-                onClick={() => handleAction(plan.id)}
-              />
-            ))}
-          </div>
-        </div>
+								<ul className="mb-8 space-y-3">
+									{plan.features.map((feature) => (
+										<li key={feature.label} className="flex gap-3 text-sm leading-5 text-[#4f5865]">
+											{feature.tone === "warning" ? (
+												<AlertTriangle className="mt-0.5 size-4 shrink-0 text-[#b94a38]" />
+											) : (
+												<Check className="mt-0.5 size-4 shrink-0 text-[#4d7c43]" />
+											)}
+											<span>{feature.label}</span>
+										</li>
+									))}
+								</ul>
 
-        {/* Credit Add-ons */}
-        <div className="mb-24">
-          <h3 className="text-[15px] md:text-[16px] text-muted-foreground mb-6 pl-1 font-normal tracking-tight">Credit add-ons</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {(pricingData.plans.topUps as TopUpTier[]).map((tier) => (
-              <PricingCard
-                key={tier.id}
-                title={tier.title}
-                price={tier.price}
-                credits={tier.credits}
-                creditsSubtext={tier.creditsSubtext}
-                isAddon={true}
-                includesText={tier.includes || "Includes capacity for:"}
-                features={tier.features}
-                buttonText={tier.button.text}
-                buttonVariant={tier.button.variant}
-                onClick={() => handleAction(tier.id)}
-              />
-            ))}
-          </div>
-        </div>
+								<button
+									type="button"
+									onClick={() => handleAction(plan.id)}
+									className={`mt-auto h-11 rounded-[6px] px-4 text-sm font-semibold transition-colors ${
+										plan.featured
+											? "bg-[#11140f] text-white hover:bg-[#2a3225]"
+											: "bg-[#eef1f4] text-[#17181c] hover:bg-[#e3e7ec]"
+									}`}
+								>
+									{plan.button}
+								</button>
+							</article>
+						);
+					})}
+				</div>
 
-        {/* Quick Comparison Table */}
-        <div className="mb-24">
-          <div className="overflow-x-auto">
-            <div className="min-w-[800px]">
-              {/* Header Row */}
-              <div className="grid grid-cols-5 gap-4 pb-8 mb-8 border-b border-border/50">
-                <div className="col-span-1"></div>
-                {(pricingData.plans.individual as IndividualPlan[]).map((plan) => (
-                  <div key={plan.id} className="flex flex-col text-left pl-2">
-                    <div className="text-xl text-foreground font-medium mb-1">{plan.title}</div>
-                    <div className="text-[13px] text-muted-foreground mb-4">
-                      {plan.id === "free" ? "$0/mo" : `Starts at $${isYearly ? plan.price.yearly : plan.price.monthly}/mo`}
-                    </div>
-                    <button 
-                      onClick={() => handleAction(plan.id)}
-                      className="w-full text-[13px] font-medium bg-secondary hover:bg-secondary/80 text-foreground py-2.5 rounded-full transition-colors border border-border cursor-pointer"
-                    >
-                      {plan.id === "free" ? "Download Now" : "Start today"}
-                    </button>
-                  </div>
-                ))}
-              </div>
+				<section className="mx-auto mt-20 flex w-full max-w-[760px] flex-col gap-6">
+					<div className="text-center">
+						<h2 className="text-[30px] font-semibold leading-tight tracking-tight text-[#17181c] sm:text-[34px]">
+							Frequently Asked Questions
+						</h2>
+					</div>
 
+					<div className="flex flex-col gap-3">
+						{pricingFaqs.map((faq) => (
+							<details
+								key={faq.question}
+								className="group rounded-[8px] border border-[#dfe3e8] bg-white transition-colors open:border-[#cfd8df]"
+							>
+								<summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-[#17181c]">
+									<span>{faq.question}</span>
+									<ChevronDown className="size-4 shrink-0 text-[#69717d] transition-transform duration-200 group-open:rotate-180" />
+								</summary>
+								<div className="border-t border-[#edf0f2] px-5 py-4">
+									<div className="space-y-3 text-sm leading-7 text-[#68707b]">
+										{faq.answer.map((paragraph) => (
+											<p key={paragraph}>{paragraph}</p>
+										))}
+									</div>
+								</div>
+							</details>
+						))}
+					</div>
 
-              <div className="mt-12">
-                <ModelCapacityTables />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* FAQ Section */}
-        <div className="mb-24 pt-16 mt-32 border-t border-border/50">
-          <div className="flex flex-col lg:grid lg:grid-cols-[1fr_2fr] gap-x-40 gap-y-12">
-            <div>
-              <h2 className="text-[33px] lg:text-[36px] font-medium text-foreground tracking-tight leading-tight">Questions & Answers</h2>
-            </div>
-
-            <div className="flex flex-col">
-              {faqs.map((faq, i) => (
-                <div key={i} className="border-b border-border/50">
-                  <button
-                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    className="w-full flex justify-between items-center py-5 text-left text-[14px] text-foreground font-medium hover:text-foreground/80 transition-colors cursor-pointer"
-                  >
-                    <span>{faq.question}</span>
-                    <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${openFaq === i ? "rotate-180" : ""}`} />
-                  </button>
-                  <div
-                    className={`overflow-hidden transition-all duration-300 ease-in-out ${openFaq === i ? "max-h-96 pb-6 opacity-100" : "max-h-0 opacity-0"
-                      }`}
-                  >
-                    <div className="text-[14px] text-foreground/70 leading-relaxed pr-8">
-                      {faq.answer}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-      </div>
-      <CTASection />
-    </main>
-  );
+				</section>
+			</section>
+			<script
+				type="application/ld+json"
+				dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+			/>
+		</main>
+	);
 }

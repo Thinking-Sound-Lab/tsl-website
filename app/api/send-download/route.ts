@@ -84,8 +84,8 @@ function generateEmailHTML(
           <div class="instructions">
             <strong>Installation Instructions:</strong>
             ${platform === "mac"
-      ? "<p>1. Open the downloaded .dmg file<br>2. Drag Invook to the Applications folder<br>3. Launch Invook from your Applications or Dock</p>"
-      : "<p>1. Open the downloaded .exe file<br>2. Follow the installation wizard<br>3. Launch Invook from the Start menu or Desktop</p>"
+      ? "<p>1. Open the downloaded .dmg file<br>2. Drag Invook to the Applications folder<br>3. Open Invook from your Applications or Dock</p>"
+      : "<p>1. Open the downloaded .exe file<br>2. Follow the installation wizard<br>3. Open Invook from the Start menu or Desktop</p>"
     }
           </div>
 
@@ -115,8 +115,8 @@ ${downloadUrl}
 
 Installation Instructions:
 ${platform === "mac"
-      ? "1. Open the downloaded .dmg file\n2. Drag Invook to the Applications folder\n3. Launch Invook from your Applications or Dock"
-      : "1. Open the downloaded .exe file\n2. Follow the installation wizard\n3. Launch Invook from the Start menu or Desktop"
+      ? "1. Open the downloaded .dmg file\n2. Drag Invook to the Applications folder\n3. Open Invook from your Applications or Dock"
+      : "1. Open the downloaded .exe file\n2. Follow the installation wizard\n3. Open Invook from the Start menu or Desktop"
     }
 
 If you didn't request this download, you can safely ignore this email.

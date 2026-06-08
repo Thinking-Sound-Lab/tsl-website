@@ -52,6 +52,16 @@ const nextConfig: NextConfig = {
         hostname: "res.cloudinary.com",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.simpleicons.org",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "api.iconify.design",
+        pathname: "/**",
+      },
     ],
 
   },
